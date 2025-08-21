@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.title }}</title>
+    <style>
+        /* Simple styling for the page */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .button {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background-color: #0056b3;
+        }
+
+        .event-info {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            font-size: 14px;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<h1>{{ event.title }}</h1>
+
+<div class="event-info">
+    <p><strong>Description:</strong> {{ event.description }}</p>
+    <p><strong>Date:</strong> {{ event.date|date:"F j, Y" }}</p> <!-- Formatting the date -->
+    <p><strong>Max Attendees:</strong> {{ event.max_attendees }}</p>
+    <p><strong>Current Attendees: </strong><span id="attendee-count">{{ attendee_count }}</span></p>  <!-- Displaying real-time count -->
+</div>
+
+{% if user.is_authenticated %}
+    <form action="{% url 'register_for_event' event.id %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="button">Register for Event</button>
+    </form>
+{% else %}
+    <p><a href="{% url 'login' %}">Log in</a> to register for the event.</p>
+{% endif %}
+
+<!-- WebSocket Script to Update Attendee Count in Real-Time -->
+<script>
+    const eventId = {{ event.id }};  // Get the event ID dynamically from the template context
+    const socket = new WebSocket('ws://' + window.location.host + '/ws/event_updates/' + eventId + '/');
+
+    
+    socket.onopen = () => {
+        socket.send(JSON.stringify({ 'event_id': eventId }));
+    };
+
+    // Receive real-time updates from the WebSocket
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        if (data.event_id == eventId) {
+            document.getElementById('attendee-count').textContent = data.attendee_count;  // Update the count dynamically
+        }
+    };
+</script>
+
+</body>
+</html>

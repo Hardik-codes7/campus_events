@@ -1,0 +1,7 @@
+<h1>Create a New Event</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}  <!-- Renders form fields -->
+    <button type="submit">Create Event</button>
+</form>

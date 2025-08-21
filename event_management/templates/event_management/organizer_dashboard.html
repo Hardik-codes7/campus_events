@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard</title>
+    <style>
+        /* Simple styling for the page */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        h2 {
+            color: #007BFF;
+        }
+
+        .event {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .event h3 {
+            margin-top: 0;
+        }
+
+        .registration-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .registration-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .button {
+            padding: 8px 15px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .button:hover {
+            background-color: #0056b3;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .back-button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Organizer Dashboard</h1>
+
+<h2>Event Registrations</h2>
+
+{% for data in event_registration_data %}
+    <div class="event">
+        <h3>{{ data.event.title }}</h3>
+        <p>{{ data.event.description }}</p>
+
+        <ul class="registration-list">
+            {% for registration in data.registrations %}
+                <li>
+                    {{ registration.user.username }} - 
+                    {% if registration.approved %}
+                        Approved
+                    {% else %}
+                        <form action="{% url 'approve_registration' registration.id %}" method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="button">Approve</button>
+                        </form>
+                        <form action="{% url 'reject_registration' registration.id %}" method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="button" style="background-color: #dc3545;">Reject</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endfor %}
+
+<a href="{% url 'event_list' %}" class="back-button">Back to Event List</a>
+
+</body>
+</html>
